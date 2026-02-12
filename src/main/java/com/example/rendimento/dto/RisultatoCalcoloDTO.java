@@ -17,8 +17,6 @@ public class RisultatoCalcoloDTO {
     private BigDecimal impostaBollo;
     private BigDecimal guadagnoNettoBollo;
     private BigDecimal tasso;
-    private BigDecimal tassoNettoCommissioni;
-    private BigDecimal tassoNettoBollo;
     private BigDecimal importoScadenza;
     private BigDecimal rendimentoNettoBollo; // Rendimento netto bollo non annualizzato
     
@@ -44,12 +42,7 @@ public class RisultatoCalcoloDTO {
     private String periodicitaBollo;
     private BigDecimal rendimentoPlusvalenzaEsente;
     
-    // Valori finali teorici per le diverse combinazioni
-    private BigDecimal valoreBolloAnnualePlusvalenzaNonEsente;  // Valore finale con bollo annuale e plusvalenza non esente
-    private BigDecimal valoreBolloAnnualePlusvalenzaEsente;     // Valore finale con bollo annuale e plusvalenza esente (solo per BTP)
-    private BigDecimal valoreBolloMensilePlusvalenzaNonEsente;  // Valore finale con bollo mensile e plusvalenza non esente
-    private BigDecimal valoreBolloMensilePlusvalenzaEsente;     // Valore finale con bollo mensile e plusvalenza esente (solo per BTP)
-
+ 
     /**
      * Costruttore predefinito.
      */
@@ -60,19 +53,14 @@ public class RisultatoCalcoloDTO {
      * Costruttore con i parametri base.
      */
     public RisultatoCalcoloDTO(BigDecimal plusvalenzaNetta, BigDecimal interessiNetti, BigDecimal commissioni,
-                              BigDecimal guadagnoTotale, BigDecimal guadagnoNettoCommissioni, BigDecimal impostaBollo,
-                              BigDecimal guadagnoNettoBollo, BigDecimal tasso, BigDecimal tassoNettoCommissioni,
-                              BigDecimal tassoNettoBollo, BigDecimal importoScadenza, BigDecimal rendimentoNettoBollo) {
+                              BigDecimal guadagnoTotale, BigDecimal impostaBollo,
+                              BigDecimal tasso,  BigDecimal importoScadenza, BigDecimal rendimentoNettoBollo) {
         this.plusvalenzaNetta = plusvalenzaNetta;
         this.interessiNetti = interessiNetti;
         this.commissioni = commissioni;
         this.guadagnoTotale = guadagnoTotale;
-        this.guadagnoNettoCommissioni = guadagnoNettoCommissioni;
         this.impostaBollo = impostaBollo;
-        this.guadagnoNettoBollo = guadagnoNettoBollo;
         this.tasso = tasso;
-        this.tassoNettoCommissioni = tassoNettoCommissioni;
-        this.tassoNettoBollo = tassoNettoBollo;
         this.importoScadenza = importoScadenza;
         this.rendimentoNettoBollo = rendimentoNettoBollo;
     }
@@ -86,12 +74,8 @@ public class RisultatoCalcoloDTO {
             legacy.getInteressiNetti(),
             legacy.getCommissioni(),
             legacy.getGuadagnoTotale(),
-            legacy.getGuadagnoNettoCommissioni(),
             legacy.getImpostaBollo(),
-            legacy.getGuadagnoNettoBollo(),
             legacy.getTasso(),
-            legacy.getTassoNettoCommissioni(),
-            legacy.getTassoNettoBollo(),
             legacy.getImportoScadenza(),
             legacy.getRendimentoNettoBollo()
         );
@@ -106,12 +90,8 @@ public class RisultatoCalcoloDTO {
             advanced.getInteressiNetti(),
             advanced.getCommissioni(),
             advanced.getGuadagnoTotale(),
-            advanced.getGuadagnoNettoCommissioni(),
             advanced.getImpostaBollo(),
-            advanced.getGuadagnoNettoBollo(),
             advanced.getTasso(),
-            advanced.getTassoNettoCommissioni(),
-            advanced.getTassoNettoBollo(),
             advanced.getImportoScadenza(),
             advanced.getRendimentoNettoBollo()
         );
@@ -129,19 +109,15 @@ public class RisultatoCalcoloDTO {
         this.capitaleInvestito = advanced.getCapitaleInvestito();
         this.capitaleConCommissioni = advanced.getCapitaleConCommissioni();
         this.cedoleNetteAnnue = advanced.getCedoleNetteAnnue();
-        this.guadagnoNettoSenzaCosti = advanced.getGuadagnoNettoSenzaCosti();
-        this.rendimentoSenzaCosti = advanced.getRendimentoSenzaCosti();
-        this.rendimentoConCommissioni = advanced.getRendimentoConCommissioni();
+        this.rendimentoSenzaCosti = advanced.getRendimentoNetto();
+        this.rendimentoConCommissioni = advanced.getRendimentoMenoCommissioni();
         
         // Per retrocompatibilità, utilizziamo il rendimento con bollo annuale come default
-        this.rendimentoConBollo = advanced.getRendimentoConCommissioniEBolloAnnuale();
+        this.rendimentoConBollo = advanced.getRendimentoMenoCommissioniEBollo();
         this.periodicitaBollo = "ANNUALE"; // Default
         
-        this.rendimentoPlusvalenzaEsente = advanced.getRendimentoPlusvalenzaEsente();
-        this.valoreBolloAnnualePlusvalenzaNonEsente = advanced.getValoreBolloAnnualePlusvalenzaNonEsente();
-        this.valoreBolloAnnualePlusvalenzaEsente = advanced.getValoreBolloAnnualePlusvalenzaEsente();
-        this.valoreBolloMensilePlusvalenzaNonEsente = advanced.getValoreBolloMensilePlusvalenzaNonEsente();
-        this.valoreBolloMensilePlusvalenzaEsente = advanced.getValoreBolloMensilePlusvalenzaEsente();
+        this.rendimentoPlusvalenzaEsente = advanced.getRendimentoFinalePlusvalenzaEsente();
+
     }
 
     // Getter e Setter per tutti i campi
@@ -209,22 +185,7 @@ public class RisultatoCalcoloDTO {
     public void setTasso(BigDecimal tasso) {
         this.tasso = tasso;
     }
-    
-    public BigDecimal getTassoNettoCommissioni() {
-        return tassoNettoCommissioni;
-    }
-    
-    public void setTassoNettoCommissioni(BigDecimal tassoNettoCommissioni) {
-        this.tassoNettoCommissioni = tassoNettoCommissioni;
-    }
-    
-    public BigDecimal getTassoNettoBollo() {
-        return tassoNettoBollo;
-    }
-    
-    public void setTassoNettoBollo(BigDecimal tassoNettoBollo) {
-        this.tassoNettoBollo = tassoNettoBollo;
-    }
+
     
     public BigDecimal getImportoScadenza() {
         return importoScadenza;
@@ -363,37 +324,7 @@ public class RisultatoCalcoloDTO {
         this.rendimentoPlusvalenzaEsente = rendimentoPlusvalenzaEsente; 
     }
     
-    public BigDecimal getValoreBolloAnnualePlusvalenzaNonEsente() { 
-        return valoreBolloAnnualePlusvalenzaNonEsente; 
-    }
-    
-    public void setValoreBolloAnnualePlusvalenzaNonEsente(BigDecimal valoreBolloAnnualePlusvalenzaNonEsente) { 
-        this.valoreBolloAnnualePlusvalenzaNonEsente = valoreBolloAnnualePlusvalenzaNonEsente; 
-    }
 
-    public BigDecimal getValoreBolloAnnualePlusvalenzaEsente() { 
-        return valoreBolloAnnualePlusvalenzaEsente; 
-    }
-    
-    public void setValoreBolloAnnualePlusvalenzaEsente(BigDecimal valoreBolloAnnualePlusvalenzaEsente) { 
-        this.valoreBolloAnnualePlusvalenzaEsente = valoreBolloAnnualePlusvalenzaEsente; 
-    }
-
-    public BigDecimal getValoreBolloMensilePlusvalenzaNonEsente() { 
-        return valoreBolloMensilePlusvalenzaNonEsente; 
-    }
-    
-    public void setValoreBolloMensilePlusvalenzaNonEsente(BigDecimal valoreBolloMensilePlusvalenzaNonEsente) { 
-        this.valoreBolloMensilePlusvalenzaNonEsente = valoreBolloMensilePlusvalenzaNonEsente; 
-    }
-
-    public BigDecimal getValoreBolloMensilePlusvalenzaEsente() { 
-        return valoreBolloMensilePlusvalenzaEsente; 
-    }
-    
-    public void setValoreBolloMensilePlusvalenzaEsente(BigDecimal valoreBolloMensilePlusvalenzaEsente) { 
-        this.valoreBolloMensilePlusvalenzaEsente = valoreBolloMensilePlusvalenzaEsente; 
-    }
 
     public BigDecimal getValoreRimborso() { 
         return valoreRimborso != null ? valoreRimborso : BigDecimal.valueOf(100); 
@@ -430,8 +361,6 @@ public class RisultatoCalcoloDTO {
                 ", impostaBollo=" + impostaBollo +
                 ", guadagnoNettoBollo=" + guadagnoNettoBollo +
                 ", tasso=" + tasso +
-                ", tassoNettoCommissioni=" + tassoNettoCommissioni +
-                ", tassoNettoBollo=" + tassoNettoBollo +
                 ", importoScadenza=" + importoScadenza +
                 ", rendimentoNettoBollo=" + rendimentoNettoBollo +
                 ", nominale=" + nominale +

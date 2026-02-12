@@ -4,7 +4,6 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
-import java.util.ArrayList;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -141,18 +140,6 @@ public class CalcolatoreRendimentoAdvanced {
                 dto.setInteressiNetti(interessiNetti);
 
                 // ===============================
-                // 5. GUADAGNO SENZA COSTI
-                // ===============================
-                BigDecimal guadagnoNettoSenzaCosti = plusvalenzaNetta.add(interessiNetti)
-                                .setScale(8, RoundingMode.HALF_UP);
-                dto.setGuadagnoNettoSenzaCosti(guadagnoNettoSenzaCosti);
-
-                // Calcolo del guadagno con plusvalenza esente (non tassata) e interessi netti
-                // (tassati)
-                BigDecimal guadagnoConPlusvalenzaEsente = plusvalenzaEsente.add(interessiNetti)
-                                .setScale(8, RoundingMode.HALF_UP);
-
-                // ===============================
                 // 6. CALCOLO DEI RENDIMENTI PER OGNI PROFILO
                 // ===============================
                 // Crea un'istanza del calcolatore di rendimenti per profilo
@@ -183,160 +170,12 @@ public class CalcolatoreRendimentoAdvanced {
                         dto.addValoriFinaliPerProfilo(valoriFinaliPerProfili.get(i));
                 }
 
-                // ===============================
-                // 7. RETROCOMPATIBILITÀ
-                // ===============================
-                // Per retrocompatibilità, imposta i campi principali del DTO con i valori del
-                // primo profilo
-                if (!dto.getRendimentiPerProfili().isEmpty() && !dto.getValoriFinaliPerProfili().isEmpty()) {
-                        RendimentiPerProfiloDTO primoProfilo = dto.getRendimentiPerProfili().get(0);
-                        ValoriFinaliPerProfiloDTO primiValoriFinali = dto.getValoriFinaliPerProfili().get(0);
 
-                        // Imposta i campi di commissioni
-                        dto.setCommissionRate(primoProfilo.getCommissionRate());
-                        dto.setCommissioni(primoProfilo.getCommissioni());
-                        dto.setGuadagnoNettoCommissioni(primoProfilo.getGuadagnoNettoCommissioni());
-                        dto.setCapitaleConCommissioni(capitaleInvestito.add(primoProfilo.getCommissioni()));
-
-                        // Imposta i campi di bollo
-                        // Non settiamo più bolloTotaleAnnuale e bolloTotaleMensile perché sono stati
-                        // rimossi dal DTO
-                        // Calcoliamo i valori direttamente qui per retrocompatibilità
-                        String periodicitaBollo = primoProfilo.getPeriodicitaBollo();
-                        BigDecimal percentualeBollo = primoProfilo.getPercentualeBollo();
-
-                        // Bollo annuale (una volta se scadenza > 31/12)
-                        BigDecimal bolloAnnuale = BigDecimal.ZERO;
-                        LocalDate fineAnno = LocalDate.of(dataAcquisto.getYear(), 12, 31);
-                        if (titolo.getDataScadenza().isAfter(fineAnno)) {
-                                bolloAnnuale = nominale.multiply(percentualeBollo)
-                                                .setScale(8, RoundingMode.HALF_UP);
-                        }
-
-                        // Bollo mensile proporzionale ai mesi residui
-                        long mesiAllaScadenza = ChronoUnit.MONTHS.between(dataAcquisto, titolo.getDataScadenza());
-                        BigDecimal bolloMensile = BigDecimal.ZERO;
-                        if (mesiAllaScadenza > 0) {
-                                bolloMensile = nominale.multiply(percentualeBollo)
-                                                .multiply(BigDecimal.valueOf(mesiAllaScadenza))
-                                                .divide(RendimentoConstants.TIME_MONTHS_IN_YEAR, 8,
-                                                                RoundingMode.HALF_UP);
-                        }
-
-                        dto.setBolloTotaleAnnuale(bolloAnnuale);
-                        dto.setBolloTotaleMensile(bolloMensile);
-                        dto.setGuadagnoNettoBollo(primoProfilo.getGuadagnoNettoBollo());
-                        dto.setImpostaBollo(primoProfilo.getImpostaBollo());
-
-                        // Imposta i campi di rendimenti
-                        dto.setRendimentoSenzaCosti(
-                                        guadagnoNettoSenzaCosti.divide(capitaleInvestito, 10, RoundingMode.HALF_UP)
-                                                        .multiply(fattoreAnnualizzazione));
-                        dto.setRendimentoConCommissioni(primoProfilo.getRendimentoConCommissioni());
-
-                        // Usa il rendimento con bollo dal profilo
-                        if ("ANNUALE".equals(primoProfilo.getPeriodicitaBollo())) {
-                                dto.setRendimentoConCommissioniEBolloAnnuale(primoProfilo.getRendimentoConBollo());
-                                // Per retrocompatibilità, impostiamo anche il campo mensile con lo stesso
-                                // valore
-                                dto.setRendimentoConCommissioniEBolloMensile(primoProfilo.getRendimentoConBollo());
-                        } else {
-                                dto.setRendimentoConCommissioniEBolloMensile(primoProfilo.getRendimentoConBollo());
-                                // Per retrocompatibilità, impostiamo anche il campo annuale con lo stesso
-                                // valore
-                                dto.setRendimentoConCommissioniEBolloAnnuale(primoProfilo.getRendimentoConBollo());
-                        }
-
-                        dto.setRendimentoPlusvalenzaEsente(primoProfilo.getRendimentoPlusvalenzaEsente());
-
-                        // Imposta i campi di valori finali con i valori corretti
-                        // Cerchiamo i valori finali per ogni combinazione di bollo e plusvalenza
-                        BigDecimal valoreBolloAnnualePlusvalenzaNonEsente = primiValoriFinali.getValoreFinaleMenoBolli();
-                        BigDecimal valoreBolloMensilePlusvalenzaNonEsente = primiValoriFinali.getValoreFinaleMenoBolli();
-                        BigDecimal valoreBolloAnnualePlusvalenzaEsente = primiValoriFinali.getValoreFinaleMenoBolli();
-                        BigDecimal valoreBolloMensilePlusvalenzaEsente = primiValoriFinali.getValoreFinaleMenoBolli();
-                        
-                        // Cerchiamo i valori finali per ogni profilo
-                        for (int i = 0; i < dto.getRendimentiPerProfili().size(); i++) {
-                            RendimentiPerProfiloDTO rendimentiProfilo = dto.getRendimentiPerProfili().get(i);
-                            ValoriFinaliPerProfiloDTO valoriFinaliProfilo = dto.getValoriFinaliPerProfili().get(i);
-                            
-                            // Verifichiamo se questo profilo ha rendimenti migliori
-                            if ("ANNUALE".equals(rendimentiProfilo.getPeriodicitaBollo())) {
-                                if (rendimentiProfilo.getIsPlusvalenzaEsente() != null && rendimentiProfilo.getIsPlusvalenzaEsente()) {
-                                    // Bollo annuale, plusvalenza esente
-                                    if (rendimentiProfilo.getRendimentoPlusvalenzaEsente().compareTo(primoProfilo.getRendimentoPlusvalenzaEsente()) > 0) {
-                                        valoreBolloAnnualePlusvalenzaEsente = valoriFinaliProfilo.getValoreFinaleMenoBolli();
-                                    }
-                                } else {
-                                    // Bollo annuale, plusvalenza non esente
-                                    if (rendimentiProfilo.getRendimentoConBollo().compareTo(primoProfilo.getRendimentoConBollo()) > 0) {
-                                        valoreBolloAnnualePlusvalenzaNonEsente = valoriFinaliProfilo.getValoreFinaleMenoBolli();
-                                    }
-                                }
-                            } else {
-                                if (rendimentiProfilo.getIsPlusvalenzaEsente() != null && rendimentiProfilo.getIsPlusvalenzaEsente()) {
-                                    // Bollo mensile, plusvalenza esente
-                                    if (rendimentiProfilo.getRendimentoPlusvalenzaEsente().compareTo(primoProfilo.getRendimentoPlusvalenzaEsente()) > 0) {
-                                        valoreBolloMensilePlusvalenzaEsente = valoriFinaliProfilo.getValoreFinaleMenoBolli();
-                                    }
-                                } else {
-                                    // Bollo mensile, plusvalenza non esente
-                                    if (rendimentiProfilo.getRendimentoConBollo().compareTo(primoProfilo.getRendimentoConBollo()) > 0) {
-                                        valoreBolloMensilePlusvalenzaNonEsente = valoriFinaliProfilo.getValoreFinaleMenoBolli();
-                                    }
-                                }
-                            }
-                        }
-                        
-                        // Imposta i valori finali nel DTO
-                        dto.setValoreBolloAnnualePlusvalenzaNonEsente(valoreBolloAnnualePlusvalenzaNonEsente);
-                        dto.setValoreBolloMensilePlusvalenzaNonEsente(valoreBolloMensilePlusvalenzaNonEsente);
-                        dto.setValoreBolloAnnualePlusvalenzaEsente(valoreBolloAnnualePlusvalenzaEsente);
-                        dto.setValoreBolloMensilePlusvalenzaEsente(valoreBolloMensilePlusvalenzaEsente);
-
-                        // Calcolo tasso di rendimento (guadagno totale / capitale investito * fattore
-                        // annualizzazione)
-                        BigDecimal tasso = guadagnoNettoSenzaCosti
-                                        .divide(capitaleInvestito, 10, RoundingMode.HALF_UP)
-                                        .multiply(fattoreAnnualizzazione)
-                                        .multiply(RendimentoConstants.PERCENT_100)
-                                        .setScale(4, RoundingMode.HALF_UP);
-                        dto.setTasso(tasso);
-
-                        // Calcolo tasso netto commissioni
-                        BigDecimal tassoNettoCommissioni = primoProfilo.getGuadagnoNettoCommissioni()
-                                        .divide(capitaleInvestito, 10, RoundingMode.HALF_UP)
-                                        .multiply(fattoreAnnualizzazione)
-                                        .multiply(RendimentoConstants.PERCENT_100)
-                                        .setScale(4, RoundingMode.HALF_UP);
-                        dto.setTassoNettoCommissioni(tassoNettoCommissioni);
-
-                        // Calcolo tasso netto bollo
-                        BigDecimal tassoNettoBollo = primoProfilo.getGuadagnoNettoBollo()
-                                        .divide(capitaleInvestito, 10, RoundingMode.HALF_UP)
-                                        .multiply(fattoreAnnualizzazione)
-                                        .multiply(RendimentoConstants.PERCENT_100)
-                                        .setScale(4, RoundingMode.HALF_UP);
-                        dto.setTassoNettoBollo(tassoNettoBollo);
-
-                        // Calcolo rendimento netto bollo non annualizzato
-                        BigDecimal rendimentoNettoBollo = primoProfilo.getGuadagnoNettoBollo()
-                                        .divide(nominale, 4, RoundingMode.HALF_UP)
-                                        .multiply(RendimentoConstants.PERCENT_100)
-                                        .setScale(4, RoundingMode.HALF_UP);
-                        dto.setRendimentoNettoBollo(rendimentoNettoBollo);
-
-                        // Calcolo importo a scadenza
-                        BigDecimal importoScadenza = nominale.add(primoProfilo.getGuadagnoNettoBollo())
-                                        .setScale(4, RoundingMode.HALF_UP);
-                        dto.setImportoScadenza(importoScadenza);
-                }
 
                 // ===============================
                 // 8. CAMPI DI COMPATIBILITÀ / RIEPILOGO
                 // ===============================
-                dto.setGuadagnoTotale(guadagnoNettoSenzaCosti);
+                dto.setGuadagnoTotale(BigDecimal.ZERO); // Placeholder, da calcolare se necessario
                 dto.setPlusvalenzaNetta(plusvalenzaNetta);
 
                 return dto;

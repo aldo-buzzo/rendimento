@@ -3,7 +3,6 @@ package com.example.rendimento.service.impl;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
-import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -17,11 +16,9 @@ import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.example.rendimento.constants.RendimentoConstants;
 import com.example.rendimento.context.UserContext;
 import com.example.rendimento.dto.ElaborazioneRisultatoDTO;
 import com.example.rendimento.dto.RisultatoRendimentoAdvancedDTO;
-import com.example.rendimento.dto.RisultatoSimulazioneDTO;
 import com.example.rendimento.dto.SimulazioneDTO;
 import com.example.rendimento.exception.ConflittoModificaException;
 import com.example.rendimento.mapper.SimulazioneMapper;
@@ -88,7 +85,7 @@ public class SimulazioneServiceImpl implements SimulazioneService {
         }
 
         @Override
-        public RisultatoSimulazioneDTO calcolaRendimento(Integer idTitolo, BigDecimal prezzoAcquisto,
+        public RisultatoRendimentoAdvancedDTO calcolaRendimento(Integer idTitolo, BigDecimal prezzoAcquisto,
                         BigDecimal importo) {
                 // Validazione input
                 if (idTitolo == null || prezzoAcquisto == null || importo == null) {
@@ -170,38 +167,7 @@ public class SimulazioneServiceImpl implements SimulazioneService {
                         risultato.setTasso(tasso);
                 }
 
-                BigDecimal tassoNettoCommissioni = risultato.getTassoNettoCommissioni();
-                if (tassoNettoCommissioni == null) {
-                        tassoNettoCommissioni = BigDecimal.ZERO;
-                        risultato.setTassoNettoCommissioni(tassoNettoCommissioni);
-                }
-
-                BigDecimal guadagnoNettoBollo = risultato.getGuadagnoNettoBollo();
-                if (guadagnoNettoBollo == null) {
-                        guadagnoNettoBollo = BigDecimal.ZERO;
-                        risultato.setGuadagnoNettoBollo(guadagnoNettoBollo);
-                }
-
-                BigDecimal rendimentoSenzaCosti = risultato.getRendimentoSenzaCosti();
-                if (rendimentoSenzaCosti == null) {
-                        // Calcola il rendimento senza costi se è null
-                        if (risultato.getGuadagnoNettoSenzaCosti() != null && risultato.getCapitaleInvestito() != null
-                                        && !risultato.getCapitaleInvestito().equals(BigDecimal.ZERO)) {
-                                BigDecimal giorni = BigDecimal.valueOf(ChronoUnit.DAYS.between(dataAcquisto,
-                                                risultato.getImportoScadenza() != null ? dataAcquisto.plusYears(1)
-                                                                : dataAcquisto.plusYears(1)));
-                                BigDecimal fattoreAnnualizzazione = RendimentoConstants.TIME_DAYS_IN_YEAR
-                                                .divide(giorni, 10, RoundingMode.HALF_UP);
-
-                                rendimentoSenzaCosti = risultato.getGuadagnoNettoSenzaCosti()
-                                                .divide(risultato.getCapitaleInvestito(), 10, RoundingMode.HALF_UP)
-                                                .multiply(fattoreAnnualizzazione);
-                                risultato.setRendimentoSenzaCosti(rendimentoSenzaCosti);
-                        } else {
-                                rendimentoSenzaCosti = BigDecimal.ZERO;
-                                risultato.setRendimentoSenzaCosti(rendimentoSenzaCosti);
-                        }
-                }
+                BigDecimal rendimentoSenzaCosti = risultato.getRendimentoNetto();
 
                 SimulazioneDTO simulazioneDTO = new SimulazioneDTO();
                 simulazioneDTO.setIdTitolo(idTitolo);
@@ -214,17 +180,11 @@ public class SimulazioneServiceImpl implements SimulazioneService {
                 simulazioneDTO.setRendimentoSenzaCosti(rendimentoSenzaCosti);
                 simulazioneDTO.setRendimentoTassato(tasso.multiply(new BigDecimal("0.875"))
                                 .divide(new BigDecimal("100"), 4, RoundingMode.HALF_UP));
-                simulazioneDTO.setRendimentoConCommissioni(risultato.getRendimentoConCommissioni());
+                simulazioneDTO.setRendimentoConCommissioni(risultato.getRendimentoMenoCommissioni());
                 simulazioneDTO.setImpostaBollo(risultato.getImpostaBollo());
 
                 // Calcola rendimentoNettoBollo in modo sicuro
-                if (importo != null && !importo.equals(BigDecimal.ZERO)) {
-                        simulazioneDTO.setRendimentoNettoBollo(guadagnoNettoBollo
-                                        .divide(importo, 4, RoundingMode.HALF_UP)
-                                        .multiply(new BigDecimal("100")));
-                } else {
-                        simulazioneDTO.setRendimentoNettoBollo(BigDecimal.ZERO);
-                }
+                simulazioneDTO.setRendimentoNettoBollo(BigDecimal.ZERO);
 
                 simulazioneDTO.setPlusMinusValenza(risultato.getPlusvalenzaNetta());
 
@@ -232,27 +192,15 @@ public class SimulazioneServiceImpl implements SimulazioneService {
                 simulazioneDTO.setNominale(risultato.getNominale());
                 simulazioneDTO.setPrezzoRiferimentoBollo(risultato.getPrezzoRiferimentoBollo());
                 simulazioneDTO.setCapitaleInvestito(risultato.getCapitaleInvestito());
-                simulazioneDTO.setCapitaleConCommissioni(risultato.getCapitaleConCommissioni());
                 simulazioneDTO.setCedoleNetteAnnue(risultato.getCedoleNetteAnnue());
-                simulazioneDTO.setGuadagnoNettoSenzaCosti(risultato.getGuadagnoNettoSenzaCosti());
-                simulazioneDTO.setRendimentoConCommissioni(risultato.getRendimentoConCommissioni());
+                simulazioneDTO.setRendimentoConCommissioni(risultato.getRendimentoMenoCommissioni());
 
                 // Per retrocompatibilità, utilizziamo il rendimento con bollo annuale come
                 // default
-                simulazioneDTO.setRendimentoConBollo(risultato.getRendimentoConCommissioniEBolloAnnuale());
+                simulazioneDTO.setRendimentoConBollo(risultato.getRendimentoMenoCommissioniEBollo());
                 simulazioneDTO.setPeriodicitaBollo("ANNUALE"); // Default
 
-                simulazioneDTO.setRendimentoPlusvalenzaEsente(risultato.getRendimentoPlusvalenzaEsente());
-
-                // Copia i valori finali
-                simulazioneDTO.setValoreBolloAnnualePlusvalenzaNonEsente(
-                                risultato.getValoreBolloAnnualePlusvalenzaNonEsente());
-                simulazioneDTO.setValoreBolloAnnualePlusvalenzaEsente(
-                                risultato.getValoreBolloAnnualePlusvalenzaEsente());
-                simulazioneDTO.setValoreBolloMensilePlusvalenzaNonEsente(
-                                risultato.getValoreBolloMensilePlusvalenzaNonEsente());
-                simulazioneDTO.setValoreBolloMensilePlusvalenzaEsente(
-                                risultato.getValoreBolloMensilePlusvalenzaEsente());
+                simulazioneDTO.setRendimentoPlusvalenzaEsente(risultato.getRendimentoFinalePlusvalenzaEsente());
 
                 // I campi aggiuntivi da RisultatoSimulazioneDTO non possono essere copiati
                 // direttamente
@@ -386,7 +334,7 @@ public class SimulazioneServiceImpl implements SimulazioneService {
         }
 
         @Override
-        public RisultatoSimulazioneDTO ricalcolaValoriSimulazione(SimulazioneDTO simulazione) {
+        public RisultatoRendimentoAdvancedDTO ricalcolaValoriSimulazione(SimulazioneDTO simulazione) {
                 // Recupera il titolo
                 Titolo titolo = titoloRepository.findById(simulazione.getIdTitolo())
                                 .orElseThrow(
@@ -529,17 +477,6 @@ public class SimulazioneServiceImpl implements SimulazioneService {
                                         simulazioneDTO.getDataAcquisto(),
                                         profiliUtente);
 
-                        // Imposta i valori finali nel DTO (questi sono i valori per il profilo
-                        // predefinito)
-                        simulazioneDTO.setValoreBolloAnnualePlusvalenzaNonEsente(
-                                        risultato.getValoreBolloAnnualePlusvalenzaNonEsente());
-                        simulazioneDTO.setValoreBolloMensilePlusvalenzaNonEsente(
-                                        risultato.getValoreBolloMensilePlusvalenzaNonEsente());
-                        simulazioneDTO.setValoreBolloAnnualePlusvalenzaEsente(
-                                        risultato.getValoreBolloAnnualePlusvalenzaEsente());
-                        simulazioneDTO.setValoreBolloMensilePlusvalenzaEsente(
-                                        risultato.getValoreBolloMensilePlusvalenzaEsente());
-
                         // Popola le liste di rendimenti e valori finali per tutti i profili
                         if (risultato.getRendimentiPerProfili() != null) {
                                 simulazioneDTO.setRendimentiPerProfili(risultato.getRendimentiPerProfili());
@@ -624,34 +561,19 @@ public class SimulazioneServiceImpl implements SimulazioneService {
                 simulazioneEsistente.setNominale(importo);
 
                 // Aggiorna i valori calcolati
-                simulazioneEsistente.setRendimentoSenzaCosti(risultato.getRendimentoSenzaCosti());
+                simulazioneEsistente.setRendimentoSenzaCosti(risultato.getRendimentoNetto());
                 simulazioneEsistente.setRendimentoTassato(risultato.getTasso().multiply(new BigDecimal("0.875"))
                                 .divide(new BigDecimal("100"), 4, RoundingMode.HALF_UP));
-                simulazioneEsistente.setRendimentoConCommissioni(risultato.getRendimentoConCommissioni());
+                simulazioneEsistente.setRendimentoConCommissioni(risultato.getRendimentoMenoCommissioni());
                 simulazioneEsistente.setImpostaBollo(risultato.getImpostaBollo());
-                simulazioneEsistente.setRendimentoNettoBollo(risultato.getGuadagnoNettoBollo()
-                                .divide(importo, 4, RoundingMode.HALF_UP)
-                                .multiply(new BigDecimal("100")));
                 simulazioneEsistente.setPlusMinusValenza(risultato.getPlusvalenzaNetta());
 
                 // Aggiorna i valori avanzati
                 simulazioneEsistente.setPrezzoRiferimentoBollo(risultato.getPrezzoRiferimentoBollo());
                 simulazioneEsistente.setCapitaleInvestito(risultato.getCapitaleInvestito());
-                simulazioneEsistente.setCapitaleConCommissioni(risultato.getCapitaleConCommissioni());
                 simulazioneEsistente.setCedoleNetteAnnue(risultato.getCedoleNetteAnnue());
-                simulazioneEsistente.setGuadagnoNettoSenzaCosti(risultato.getGuadagnoNettoSenzaCosti());
-                simulazioneEsistente.setRendimentoConBollo(risultato.getRendimentoConCommissioniEBolloAnnuale());
-                simulazioneEsistente.setRendimentoPlusvalenzaEsente(risultato.getRendimentoPlusvalenzaEsente());
-
-                // Aggiorna i valori finali
-                simulazioneEsistente.setValoreBolloAnnualePlusvalenzaNonEsente(
-                                risultato.getValoreBolloAnnualePlusvalenzaNonEsente());
-                simulazioneEsistente.setValoreBolloAnnualePlusvalenzaEsente(
-                                risultato.getValoreBolloAnnualePlusvalenzaEsente());
-                simulazioneEsistente.setValoreBolloMensilePlusvalenzaNonEsente(
-                                risultato.getValoreBolloMensilePlusvalenzaNonEsente());
-                simulazioneEsistente.setValoreBolloMensilePlusvalenzaEsente(
-                                risultato.getValoreBolloMensilePlusvalenzaEsente());
+                simulazioneEsistente.setRendimentoConBollo(risultato.getRendimentoMenoCommissioniEBollo());
+                simulazioneEsistente.setRendimentoPlusvalenzaEsente(risultato.getRendimentoFinalePlusvalenzaEsente());
 
                 // Aggiorna le liste di rendimenti e valori finali per tutti i profili
                 if (risultato.getRendimentiPerProfili() != null) {

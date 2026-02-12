@@ -27,7 +27,6 @@ public class SimulazioneDTO {
     private BigDecimal nominale;
     private BigDecimal prezzoRiferimentoBollo;
     private BigDecimal capitaleInvestito;
-    private BigDecimal capitaleConCommissioni;
     private BigDecimal cedoleNetteAnnue;
     private BigDecimal guadagnoNettoSenzaCosti;
     private BigDecimal rendimentoSenzaCosti;
@@ -36,12 +35,7 @@ public class SimulazioneDTO {
     private BigDecimal rendimentoPlusvalenzaEsente;
     private String periodicitaBollo;
     
-    // Valori finali teorici per le diverse combinazioni
-    private BigDecimal valoreBolloAnnualePlusvalenzaNonEsente;  // Valore finale con bollo annuale e plusvalenza non esente
-    private BigDecimal valoreBolloAnnualePlusvalenzaEsente;     // Valore finale con bollo annuale e plusvalenza esente (solo per BTP)
-    private BigDecimal valoreBolloMensilePlusvalenzaNonEsente;  // Valore finale con bollo mensile e plusvalenza non esente
-    private BigDecimal valoreBolloMensilePlusvalenzaEsente;     // Valore finale con bollo mensile e plusvalenza esente (solo per BTP)
-    
+
     // Liste di rendimenti e valori finali per profili
     private List<RendimentiPerProfiloDTO> rendimentiPerProfili = new ArrayList<>();
     private List<ValoriFinaliPerProfiloDTO> valoriFinaliPerProfili = new ArrayList<>();
@@ -226,13 +220,6 @@ public class SimulazioneDTO {
         this.capitaleInvestito = capitaleInvestito;
     }
 
-    public BigDecimal getCapitaleConCommissioni() {
-        return capitaleConCommissioni;
-    }
-
-    public void setCapitaleConCommissioni(BigDecimal capitaleConCommissioni) {
-        this.capitaleConCommissioni = capitaleConCommissioni;
-    }
 
     public BigDecimal getCedoleNetteAnnue() {
         return cedoleNetteAnnue;
@@ -290,37 +277,6 @@ public class SimulazioneDTO {
         this.rendimentoPlusvalenzaEsente = rendimentoPlusvalenzaEsente;
     }
     
-    public BigDecimal getValoreBolloAnnualePlusvalenzaNonEsente() {
-        return valoreBolloAnnualePlusvalenzaNonEsente;
-    }
-
-    public void setValoreBolloAnnualePlusvalenzaNonEsente(BigDecimal valoreBolloAnnualePlusvalenzaNonEsente) {
-        this.valoreBolloAnnualePlusvalenzaNonEsente = valoreBolloAnnualePlusvalenzaNonEsente;
-    }
-
-    public BigDecimal getValoreBolloAnnualePlusvalenzaEsente() {
-        return valoreBolloAnnualePlusvalenzaEsente;
-    }
-
-    public void setValoreBolloAnnualePlusvalenzaEsente(BigDecimal valoreBolloAnnualePlusvalenzaEsente) {
-        this.valoreBolloAnnualePlusvalenzaEsente = valoreBolloAnnualePlusvalenzaEsente;
-    }
-
-    public BigDecimal getValoreBolloMensilePlusvalenzaNonEsente() {
-        return valoreBolloMensilePlusvalenzaNonEsente;
-    }
-
-    public void setValoreBolloMensilePlusvalenzaNonEsente(BigDecimal valoreBolloMensilePlusvalenzaNonEsente) {
-        this.valoreBolloMensilePlusvalenzaNonEsente = valoreBolloMensilePlusvalenzaNonEsente;
-    }
-
-    public BigDecimal getValoreBolloMensilePlusvalenzaEsente() {
-        return valoreBolloMensilePlusvalenzaEsente;
-    }
-
-    public void setValoreBolloMensilePlusvalenzaEsente(BigDecimal valoreBolloMensilePlusvalenzaEsente) {
-        this.valoreBolloMensilePlusvalenzaEsente = valoreBolloMensilePlusvalenzaEsente;
-    }
     
     // Getter e setter per le liste di rendimenti e valori finali per profili
     
@@ -369,7 +325,6 @@ public class SimulazioneDTO {
                 ", nominale=" + nominale +
                 ", prezzoRiferimentoBollo=" + prezzoRiferimentoBollo +
                 ", capitaleInvestito=" + capitaleInvestito +
-                ", capitaleConCommissioni=" + capitaleConCommissioni +
                 ", cedoleNetteAnnue=" + cedoleNetteAnnue +
                 ", guadagnoNettoSenzaCosti=" + guadagnoNettoSenzaCosti +
                 ", rendimentoSenzaCosti=" + rendimentoSenzaCosti +
@@ -377,10 +332,6 @@ public class SimulazioneDTO {
                 ", rendimentoConBollo=" + rendimentoConBollo +
                 ", rendimentoPlusvalenzaEsente=" + rendimentoPlusvalenzaEsente +
                 ", periodicitaBollo=" + periodicitaBollo +
-                ", valoreBolloAnnualePlusvalenzaNonEsente=" + valoreBolloAnnualePlusvalenzaNonEsente +
-                ", valoreBolloAnnualePlusvalenzaEsente=" + valoreBolloAnnualePlusvalenzaEsente +
-                ", valoreBolloMensilePlusvalenzaNonEsente=" + valoreBolloMensilePlusvalenzaNonEsente +
-                ", valoreBolloMensilePlusvalenzaEsente=" + valoreBolloMensilePlusvalenzaEsente +
                 ", rendimentiPerProfili=" + (rendimentiPerProfili != null ? rendimentiPerProfili.size() : 0) +
                 ", valoriFinaliPerProfili=" + (valoriFinaliPerProfili != null ? valoriFinaliPerProfili.size() : 0) +
                 ", version=" + version +

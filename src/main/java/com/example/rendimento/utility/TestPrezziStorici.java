@@ -93,14 +93,14 @@ public class TestPrezziStorici {
                             trendService.salvaOAggiornaTrendPerTitolo(
                                 t,
                                 prezzo,
-                                risultatoElaborazione.getRisultatoDettagliato().getRendimentoSenzaCosti(),
+                                risultatoElaborazione.getRisultatoDettagliato().getRendimentoNetto(),
                                 data
                             );
                             log.info("Trend salvato per il titolo ID: {}, ISIN: {}", 
                                     t.getIdTitolo(), t.getCodiceIsin());
                             
                             System.out.println("  Data: " + data + ", Prezzo: " + prezzo + 
-                                               ", Rendimento: " + risultatoElaborazione.getRisultatoDettagliato().getRendimentoSenzaCosti());
+                                               ", Rendimento: " + risultatoElaborazione.getRisultatoDettagliato().getRendimentoNetto());
                         } catch (Exception e) {
                             log.error("Errore nell'elaborazione della simulazione per il titolo ID: {}, ISIN: {}, Errore: {}", 
                                     t.getIdTitolo(), t.getCodiceIsin(), e.getMessage());

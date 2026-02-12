@@ -28,7 +28,6 @@ import org.springframework.web.bind.annotation.RestController;
 import com.example.rendimento.dto.ElaborazioneRisultatoDTO;
 import com.example.rendimento.dto.RisultatoCalcoloRendimentiDTO;
 import com.example.rendimento.dto.RisultatoRendimentoAdvancedDTO;
-import com.example.rendimento.dto.RisultatoSimulazioneDTO;
 import com.example.rendimento.dto.SimulazioneDTO;
 import com.example.rendimento.dto.TitoloDTO;
 import com.example.rendimento.dto.TrendRendimentiDTO;
@@ -90,7 +89,7 @@ public class SimulazioneController {
      * @return DTO contenente tutti i risultati del calcolo
      */
     @PostMapping("/calcola-rendimento")
-    public ResponseEntity<RisultatoSimulazioneDTO> calcolaRendimento(
+    public ResponseEntity<RisultatoRendimentoAdvancedDTO> calcolaRendimento(
             @RequestParam Integer idTitolo,
             @RequestParam BigDecimal prezzoAcquisto,
             @RequestParam BigDecimal importo) {
@@ -99,7 +98,7 @@ public class SimulazioneController {
                 "Ricevuta richiesta POST /api/simulazioni/calcola-rendimento con idTitolo: {}, prezzoAcquisto: {}, importo: {}",
                 idTitolo, prezzoAcquisto, importo);
 
-        RisultatoSimulazioneDTO risultato = simulazioneService.calcolaRendimento(
+        RisultatoRendimentoAdvancedDTO risultato = simulazioneService.calcolaRendimento(
                 idTitolo, prezzoAcquisto, importo);
 
         log.info("Risposta per POST /api/simulazioni/calcola-rendimento: {}", risultato);
@@ -331,14 +330,14 @@ public class SimulazioneController {
      * @return i risultati del calcolo del rendimento
      */
     @GetMapping("/{id}/ricalcola")
-    public ResponseEntity<RisultatoSimulazioneDTO> ricalcolaSimulazione(@PathVariable Integer id) {
+    public ResponseEntity<RisultatoRendimentoAdvancedDTO> ricalcolaSimulazione(@PathVariable Integer id) {
         log.info("Ricevuta richiesta GET /api/simulazioni/{}/ricalcola con id: {}", "id", id);
 
         // Ottieni la simulazione per ID
         SimulazioneDTO simulazione = simulazioneService.findById(id);
 
         // Ricalcola i valori della simulazione
-        RisultatoSimulazioneDTO risultato = simulazioneService.ricalcolaValoriSimulazione(simulazione);
+        RisultatoRendimentoAdvancedDTO risultato = simulazioneService.ricalcolaValoriSimulazione(simulazione);
 
         log.info("Risposta per GET /api/simulazioni/{}/ricalcola: {}", id, risultato);
         return ResponseEntity.ok(risultato);
@@ -409,7 +408,7 @@ public class SimulazioneController {
             trendService.salvaOAggiornaTrendPerTitolo(
                     titolo,
                     prezzoAcquisto,
-                    risultatoElaborazione.getRisultatoDettagliato().getRendimentoSenzaCosti(),
+                    risultatoElaborazione.getRisultatoDettagliato().getRendimentoNetto(),
                     null);
             log.info("Trend salvato per il titolo ID: {}, ISIN: {}",
                     titolo.getIdTitolo(), titolo.getCodiceIsin());
@@ -559,12 +558,11 @@ public class SimulazioneController {
                 TitoloRendimentoDTO titoloRendimento = new TitoloRendimentoDTO(
                         titolo.getIdTitolo(),
                         titolo.getNome(),
-                        titolo.getCodiceIsin(),
-                        risultato.getRendimentoConCommissioniEBolloMensile(),
-                        risultato.getRendimentoConCommissioniEBolloAnnuale());
+                        titolo.getCodiceIsin(),    
+                        risultato.getRendimentoMenoCommissioniEBollo());
 
                 titoliRendimento.add(titoloRendimento);
-                rendimentiBolloAnnuale.add(risultato.getRendimentoConCommissioniEBolloAnnuale());
+                rendimentiBolloAnnuale.add(risultato.getRendimentoMenoCommissioniEBollo());
             } catch (Exception e) {
                 log.error("Errore nel calcolo dei rendimenti per il titolo ID: {}, Errore: {}",
                         simulazione.getIdTitolo(), e.getMessage());
@@ -676,11 +674,11 @@ public class SimulazioneController {
                 trendService.salvaOAggiornaTrendPerTitolo(
                         titolo,
                         prezzo,
-                        risultatoElaborazione.getRisultatoDettagliato().getRendimentoSenzaCosti(),
+                        risultatoElaborazione.getRisultatoDettagliato().getRendimentoNetto(),
                         data);
                 log.info("Trend salvato per il titolo ID: {}, ISIN: {}, Data: {}, Prezzo: {}, Rendimento: {}",
                         titolo.getIdTitolo(), titolo.getCodiceIsin(), data, prezzo,
-                        risultatoElaborazione.getRisultatoDettagliato().getRendimentoSenzaCosti());
+                        risultatoElaborazione.getRisultatoDettagliato().getRendimentoNetto());
 
                 simulazioniSalvate.add(risultatoElaborazione.getSimulazione());
             } catch (Exception e) {

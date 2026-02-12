@@ -79,8 +79,7 @@ public class TrendRendimentiDTO {
         private Integer idTitolo;
         private String nome;
         private String codiceIsin;
-        private BigDecimal rendimentoBolloMensile;
-        private BigDecimal rendimentoBolloAnnuale;
+        private BigDecimal rendimentoBollo;
         
         /**
          * Costruttore predefinito.
@@ -95,15 +94,14 @@ public class TrendRendimentiDTO {
          * @param nome il nome del titolo
          * @param codiceIsin il codice ISIN del titolo
          * @param rendimentoBolloMensile il rendimento con bollo mensile
-         * @param rendimentoBolloAnnuale il rendimento con bollo annuale
+         * @param rendimentoMenoBollo il rendimento con bollo annuale
          */
         public TitoloRendimentoDTO(Integer idTitolo, String nome, String codiceIsin, 
-                                  BigDecimal rendimentoBolloMensile, BigDecimal rendimentoBolloAnnuale) {
+                                  BigDecimal rendimentoMenoBollo) {
             this.idTitolo = idTitolo;
             this.nome = nome;
             this.codiceIsin = codiceIsin;
-            this.rendimentoBolloMensile = rendimentoBolloMensile;
-            this.rendimentoBolloAnnuale = rendimentoBolloAnnuale;
+            this.rendimentoBollo = rendimentoMenoBollo;
         }
         
         // Getter e Setter
@@ -132,20 +130,13 @@ public class TrendRendimentiDTO {
             this.codiceIsin = codiceIsin;
         }
         
-        public BigDecimal getRendimentoBolloMensile() {
-            return rendimentoBolloMensile;
+        
+        public BigDecimal getRendimentoBollo() {
+            return rendimentoBollo;
         }
         
-        public void setRendimentoBolloMensile(BigDecimal rendimentoBolloMensile) {
-            this.rendimentoBolloMensile = rendimentoBolloMensile;
-        }
-        
-        public BigDecimal getRendimentoBolloAnnuale() {
-            return rendimentoBolloAnnuale;
-        }
-        
-        public void setRendimentoBolloAnnuale(BigDecimal rendimentoBolloAnnuale) {
-            this.rendimentoBolloAnnuale = rendimentoBolloAnnuale;
+        public void setRendimentoBollo(BigDecimal rendimentoBolloAnnuale) {
+            this.rendimentoBollo = rendimentoBolloAnnuale;
         }
     }
 }

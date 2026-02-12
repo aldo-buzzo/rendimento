@@ -6,7 +6,6 @@ import java.util.List;
 
 import com.example.rendimento.dto.ElaborazioneRisultatoDTO;
 import com.example.rendimento.dto.RisultatoRendimentoAdvancedDTO;
-import com.example.rendimento.dto.RisultatoSimulazioneDTO;
 import com.example.rendimento.dto.SimulazioneDTO;
 import com.example.rendimento.model.ProfiloCalcolo;
 import com.example.rendimento.model.Titolo;
@@ -23,7 +22,7 @@ public interface SimulazioneService {
      * @param simulazione la simulazione di cui ricalcolare i valori
      * @return il risultato del calcolo del rendimento
      */
-    RisultatoSimulazioneDTO ricalcolaValoriSimulazione(SimulazioneDTO simulazione);
+    RisultatoRendimentoAdvancedDTO ricalcolaValoriSimulazione(SimulazioneDTO simulazione);
     
     /**
      * Calcola il rendimento di un titolo in base ai parametri forniti.
@@ -37,7 +36,7 @@ public interface SimulazioneService {
      * @throws jakarta.persistence.EntityNotFoundException se il titolo non esiste
      * @throws IllegalArgumentException se i parametri non sono validi
      */
-    RisultatoSimulazioneDTO calcolaRendimento(Integer idTitolo, BigDecimal prezzoAcquisto, 
+    RisultatoRendimentoAdvancedDTO calcolaRendimento(Integer idTitolo, BigDecimal prezzoAcquisto, 
                                              BigDecimal importo);
     
     /**

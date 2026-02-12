@@ -53,7 +53,6 @@ public class SimulazioneMapper {
         dto.setNominale(simulazione.getNominale());
         dto.setPrezzoRiferimentoBollo(simulazione.getPrezzoRiferimentoBollo());
         dto.setCapitaleInvestito(simulazione.getCapitaleInvestito());
-        dto.setCapitaleConCommissioni(simulazione.getCapitaleConCommissioni());
         dto.setCedoleNetteAnnue(simulazione.getCedoleNetteAnnue());
         dto.setGuadagnoNettoSenzaCosti(simulazione.getGuadagnoNettoSenzaCosti());
         dto.setRendimentoSenzaCosti(simulazione.getRendimentoSenzaCosti());
@@ -114,7 +113,6 @@ public class SimulazioneMapper {
         simulazione.setNominale(dto.getNominale());
         simulazione.setPrezzoRiferimentoBollo(dto.getPrezzoRiferimentoBollo());
         simulazione.setCapitaleInvestito(dto.getCapitaleInvestito());
-        simulazione.setCapitaleConCommissioni(dto.getCapitaleConCommissioni());
         simulazione.setCedoleNetteAnnue(dto.getCedoleNetteAnnue());
         simulazione.setGuadagnoNettoSenzaCosti(dto.getGuadagnoNettoSenzaCosti());
         simulazione.setRendimentoSenzaCosti(dto.getRendimentoSenzaCosti());

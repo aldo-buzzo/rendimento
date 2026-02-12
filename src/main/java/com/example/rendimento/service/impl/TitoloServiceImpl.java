@@ -492,8 +492,6 @@ public class TitoloServiceImpl implements TitoloService {
         double rendimentoMassimoAnnuale = Double.MIN_VALUE;
         double sommaRendimentiTrimestrali = 0.0;
         double sommaRendimentiAnnuali = 0.0;
-        double sommaRendimentiBolloMensile = 0.0;
-        double sommaRendimentiBolloAnnuale = 0.0;
         
         // Aliquota imposta di bollo (0.2% annuale)
         final double ALIQUOTA_BOLLO_ANNUALE = 0.002;
@@ -521,8 +519,6 @@ public class TitoloServiceImpl implements TitoloService {
             // Aggiorna le somme per il calcolo delle medie
             sommaRendimentiTrimestrali += rendimentoTrimestrale;
             sommaRendimentiAnnuali += rendimentoAnnuale;
-            sommaRendimentiBolloMensile += rendimentoBolloMensile;
-            sommaRendimentiBolloAnnuale += rendimentoBolloAnnuale;
             
             // Crea il DTO per il titolo
             RendimentiDTO.TitoloRendimentoDTO titoloRendimentoDTO = new RendimentiDTO.TitoloRendimentoDTO(

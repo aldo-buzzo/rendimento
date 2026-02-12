@@ -1,5 +1,6 @@
 package com.example.rendimento.controllers;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -128,7 +129,20 @@ public class FrontendApiController {
                 .orElseThrow(() -> new IllegalStateException("Utente non autenticato"));
         
         // Usa il metodo ottimizzato che filtra direttamente nel database e ordina per data di scadenza crescente
-        List<SimulazioneDTO> result = simulazioneService.getSimulazioniByUtenteIdOrderByScadenzaAsc(utenteId, true);
+        List<SimulazioneDTO> simulazioni = simulazioneService.getSimulazioniByUtenteIdOrderByScadenzaAsc(utenteId, true);
+        
+        // Elimina i duplicati mantenendo solo la simulazione più recente per ogni titolo
+        Map<Integer, SimulazioneDTO> simulazioniPerTitolo = new LinkedHashMap<>();
+        for (SimulazioneDTO simulazione : simulazioni) {
+            Integer titoloId = simulazione.getIdTitolo();
+            if (!simulazioniPerTitolo.containsKey(titoloId) || 
+                simulazione.getDataAcquisto().isAfter(simulazioniPerTitolo.get(titoloId).getDataAcquisto())) {
+                simulazioniPerTitolo.put(titoloId, simulazione);
+            }
+        }
+        
+        // Converti la mappa in una lista
+        List<SimulazioneDTO> result = new ArrayList<>(simulazioniPerTitolo.values());
         
         // Calcola il tempo di esecuzione in secondi
         long endTime = System.currentTimeMillis();
