@@ -30,16 +30,16 @@ public class Simulazione {
     @Column(name = "rendimento_tassato", nullable = false, precision = 10, scale = 4)
     private BigDecimal rendimentoTassato;
 
-    @Column(name = "commissioni_acquisto", nullable = false, precision = 10, scale = 6)
+    @Column(name = "commissioni_acquisto", nullable = true, precision = 10, scale = 6)
     private BigDecimal commissioniAcquisto;
 
-    @Column(name = "imposta_bollo", nullable = false, precision = 10, scale = 6)
+    @Column(name = "imposta_bollo", nullable = true, precision = 10, scale = 6)
     private BigDecimal impostaBollo;
 
-    @Column(name = "rendimento_netto_bollo", nullable = false, precision = 10, scale = 4)
+    @Column(name = "rendimento_netto_bollo", nullable = true, precision = 10, scale = 4)
     private BigDecimal rendimentoNettoBollo;
 
-    @Column(name = "plus_minus_valenza", nullable = false, precision = 10, scale = 4)
+    @Column(name = "plus_minus_valenza", nullable = true, precision = 10, scale = 4)
     private BigDecimal plusMinusValenza;
     
     @Version

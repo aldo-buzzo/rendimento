@@ -54,7 +54,7 @@ public class RisultatoCalcoloDTO {
      */
     public RisultatoCalcoloDTO(BigDecimal plusvalenzaNetta, BigDecimal interessiNetti, BigDecimal commissioni,
                               BigDecimal guadagnoTotale, BigDecimal impostaBollo,
-                              BigDecimal tasso,  BigDecimal importoScadenza, BigDecimal rendimentoNettoBollo) {
+                              BigDecimal tasso,  BigDecimal importoScadenza) {
         this.plusvalenzaNetta = plusvalenzaNetta;
         this.interessiNetti = interessiNetti;
         this.commissioni = commissioni;
@@ -62,7 +62,7 @@ public class RisultatoCalcoloDTO {
         this.impostaBollo = impostaBollo;
         this.tasso = tasso;
         this.importoScadenza = importoScadenza;
-        this.rendimentoNettoBollo = rendimentoNettoBollo;
+
     }
     
     /**
@@ -76,8 +76,8 @@ public class RisultatoCalcoloDTO {
             legacy.getGuadagnoTotale(),
             legacy.getImpostaBollo(),
             legacy.getTasso(),
-            legacy.getImportoScadenza(),
-            legacy.getRendimentoNettoBollo()
+            legacy.getImportoScadenza()
+
         );
     }
     
@@ -92,8 +92,7 @@ public class RisultatoCalcoloDTO {
             advanced.getGuadagnoTotale(),
             advanced.getImpostaBollo(),
             advanced.getTasso(),
-            advanced.getImportoScadenza(),
-            advanced.getRendimentoNettoBollo()
+            advanced.getImportoScadenza()
         );
         
         // Copiamo anche i campi aggiuntivi
@@ -103,12 +102,6 @@ public class RisultatoCalcoloDTO {
         this.anniDurata = advanced.getAnniDurata();
         this.commissionRate = advanced.getCommissionRate();
         this.prezzoRiferimentoBollo = advanced.getPrezzoRiferimentoBollo();
-        this.valoreRimborso = advanced.getValoreRimborso();
-        this.fattoreTempo = advanced.getFattoreTempo();
-        this.fattoreAnnualizzazione = advanced.getFattoreAnnualizzazione();
-        this.capitaleInvestito = advanced.getCapitaleInvestito();
-        this.capitaleConCommissioni = advanced.getCapitaleConCommissioni();
-        this.cedoleNetteAnnue = advanced.getCedoleNetteAnnue();
         this.rendimentoSenzaCosti = advanced.getRendimentoNetto();
         this.rendimentoConCommissioni = advanced.getRendimentoMenoCommissioni();
         

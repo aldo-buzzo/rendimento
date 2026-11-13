@@ -562,7 +562,7 @@ public class SimulazioneController {
                         risultato.getRendimentoMenoCommissioniEBollo());
 
                 titoliRendimento.add(titoloRendimento);
-                rendimentiBolloAnnuale.add(risultato.getRendimentoMenoCommissioniEBollo());
+                rendimentiBolloAnnuale.add(risultato.getRendimentoNetto());
             } catch (Exception e) {
                 log.error("Errore nel calcolo dei rendimenti per il titolo ID: {}, Errore: {}",
                         simulazione.getIdTitolo(), e.getMessage());

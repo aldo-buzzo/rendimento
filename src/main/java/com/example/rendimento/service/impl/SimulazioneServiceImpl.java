@@ -43,6 +43,24 @@ public class SimulazioneServiceImpl implements SimulazioneService {
         private final SimulazioneRepository simulazioneRepository;
         private final TitoloRepository titoloRepository;
         private final SimulazioneMapper simulazioneMapper;
+        
+        /**
+         * Formatta un valore BigDecimal moltiplicandolo per 100 e arrotondandolo a 3 decimali.
+         * Utile per la visualizzazione dei rendimenti come percentuali.
+         *
+         * @param value il valore BigDecimal da formattare
+         * @return il valore formattato come String
+         */
+        private String formatRendimentoPercentuale(BigDecimal value) {
+            if (value == null) {
+                return "0";
+            }
+            
+            // Moltiplica per 100 e arrotonda a 3 decimali
+            return value.multiply(new BigDecimal("100"))
+                        .setScale(3, RoundingMode.HALF_UP)
+                        .toString();
+        }
 
         /**
          * Costruttore con parametri per l'iniezione delle dipendenze.
@@ -191,8 +209,6 @@ public class SimulazioneServiceImpl implements SimulazioneService {
                 // Imposta i valori avanzati
                 simulazioneDTO.setNominale(risultato.getNominale());
                 simulazioneDTO.setPrezzoRiferimentoBollo(risultato.getPrezzoRiferimentoBollo());
-                simulazioneDTO.setCapitaleInvestito(risultato.getCapitaleInvestito());
-                simulazioneDTO.setCedoleNetteAnnue(risultato.getCedoleNetteAnnue());
                 simulazioneDTO.setRendimentoConCommissioni(risultato.getRendimentoMenoCommissioni());
 
                 // Per retrocompatibilità, utilizziamo il rendimento con bollo annuale come
@@ -211,6 +227,32 @@ public class SimulazioneServiceImpl implements SimulazioneService {
                 // Copia le liste di rendimenti e valori finali per tutti i profili
                 if (risultato.getRendimentiPerProfili() != null) {
                         simulazioneDTO.setRendimentiPerProfili(risultato.getRendimentiPerProfili());
+                        
+                        // Valorizza i nuovi campi String con i valori delle liste dei rendimentiPerProfilo
+                        StringBuilder rendimentoConCommissioniStr = new StringBuilder();
+                        StringBuilder rendimentoConBolloStr = new StringBuilder();
+                        StringBuilder rendimentoPlusvalenzaEsenteStr = new StringBuilder();
+                        
+                        for (int i = 0; i < risultato.getRendimentiPerProfili().size(); i++) {
+                            var rendimento = risultato.getRendimentiPerProfili().get(i);
+                            
+                            // Aggiungi il separatore solo se non è il primo elemento
+                            if (i > 0) {
+                                rendimentoConCommissioniStr.append(" - ");
+                                rendimentoConBolloStr.append(" - ");
+                                rendimentoPlusvalenzaEsenteStr.append(" - ");
+                            }
+                            
+                                    // Aggiungi i valori formattati (moltiplicati per 100 e arrotondati a 3 decimali)
+                                    rendimentoConCommissioniStr.append(formatRendimentoPercentuale(rendimento.getRendimentoConCommissioni()));
+                                    rendimentoConBolloStr.append(formatRendimentoPercentuale(rendimento.getRendimentoConBollo()));
+                                    rendimentoPlusvalenzaEsenteStr.append(formatRendimentoPercentuale(rendimento.getRendimentoPlusvalenzaEsente()));
+                        }
+                        
+                        // Imposta i valori nei campi String
+                        simulazioneDTO.setRendimentoConCommissioniStr(rendimentoConCommissioniStr.toString());
+                        simulazioneDTO.setRendimentoConBolloStr(rendimentoConBolloStr.toString());
+                        simulazioneDTO.setRendimentoPlusvalenzaEsenteStr(rendimentoPlusvalenzaEsenteStr.toString());
                 }
 
                 if (risultato.getValoriFinaliPerProfili() != null) {
@@ -477,9 +519,56 @@ public class SimulazioneServiceImpl implements SimulazioneService {
                                         simulazioneDTO.getDataAcquisto(),
                                         profiliUtente);
 
+                        // Verifica e imposta valori di default per i campi che potrebbero essere null
+                        BigDecimal tasso = risultato.getTasso();
+                        if (tasso == null) {
+                                tasso = BigDecimal.ZERO;
+                                risultato.setTasso(tasso);
+                        }
+
+                        // Aggiorna i campi di rendimento di SimulazioneDTO dai corrispondenti di RisultatoRendimentoAdvancedDTO
+                        simulazioneDTO.setCommissioniAcquisto(risultato.getCommissionRate());
+                        simulazioneDTO.setRendimentoSenzaCosti(risultato.getRendimentoNetto());
+                        // simulazioneDTO.setRendimentoTassato(tasso.multiply(new BigDecimal("0.875"))
+                        //                 .divide(new BigDecimal("100"), 4, RoundingMode.HALF_UP));
+                        simulazioneDTO.setRendimentoConCommissioni(risultato.getRendimentoMenoCommissioni());
+                        simulazioneDTO.setImpostaBollo(risultato.getImpostaBollo());
+                        simulazioneDTO.setPlusMinusValenza(risultato.getPlusvalenzaNetta());
+                        simulazioneDTO.setNominale(risultato.getNominale());
+                        simulazioneDTO.setPrezzoRiferimentoBollo(risultato.getPrezzoRiferimentoBollo());
+                        simulazioneDTO.setRendimentoConBollo(risultato.getRendimentoMenoCommissioniEBollo());
+                        simulazioneDTO.setPeriodicitaBollo("ANNUALE"); // Default
+                        simulazioneDTO.setRendimentoPlusvalenzaEsente(risultato.getRendimentoFinalePlusvalenzaEsente());
+
                         // Popola le liste di rendimenti e valori finali per tutti i profili
                         if (risultato.getRendimentiPerProfili() != null) {
                                 simulazioneDTO.setRendimentiPerProfili(risultato.getRendimentiPerProfili());
+                                
+                                // Valorizza i nuovi campi String con i valori delle liste dei rendimentiPerProfilo
+                                StringBuilder rendimentoConCommissioniStr = new StringBuilder();
+                                StringBuilder rendimentoConBolloStr = new StringBuilder();
+                                StringBuilder rendimentoPlusvalenzaEsenteStr = new StringBuilder();
+                                
+                                for (int i = 0; i < risultato.getRendimentiPerProfili().size(); i++) {
+                                    var rendimento = risultato.getRendimentiPerProfili().get(i);
+                                    
+                                    // Aggiungi il separatore solo se non è il primo elemento
+                                    if (i > 0) {
+                                        rendimentoConCommissioniStr.append(" - ");
+                                        rendimentoConBolloStr.append(" - ");
+                                        rendimentoPlusvalenzaEsenteStr.append(" - ");
+                                    }
+                                    
+                                    // Aggiungi i valori formattati (moltiplicati per 100 e arrotondati a 3 decimali)
+                                    rendimentoConCommissioniStr.append(formatRendimentoPercentuale(rendimento.getRendimentoConCommissioni()));
+                                    rendimentoConBolloStr.append(formatRendimentoPercentuale(rendimento.getRendimentoConBollo()));
+                                    rendimentoPlusvalenzaEsenteStr.append(formatRendimentoPercentuale(rendimento.getRendimentoPlusvalenzaEsente()));
+                                }
+                                
+                                // Imposta i valori nei campi String
+                                simulazioneDTO.setRendimentoConCommissioniStr(rendimentoConCommissioniStr.toString());
+                                simulazioneDTO.setRendimentoConBolloStr(rendimentoConBolloStr.toString());
+                                simulazioneDTO.setRendimentoPlusvalenzaEsenteStr(rendimentoPlusvalenzaEsenteStr.toString());
                         }
 
                         if (risultato.getValoriFinaliPerProfili() != null) {
@@ -570,8 +659,6 @@ public class SimulazioneServiceImpl implements SimulazioneService {
 
                 // Aggiorna i valori avanzati
                 simulazioneEsistente.setPrezzoRiferimentoBollo(risultato.getPrezzoRiferimentoBollo());
-                simulazioneEsistente.setCapitaleInvestito(risultato.getCapitaleInvestito());
-                simulazioneEsistente.setCedoleNetteAnnue(risultato.getCedoleNetteAnnue());
                 simulazioneEsistente.setRendimentoConBollo(risultato.getRendimentoMenoCommissioniEBollo());
                 simulazioneEsistente.setRendimentoPlusvalenzaEsente(risultato.getRendimentoFinalePlusvalenzaEsente());
 

@@ -46,7 +46,6 @@ public class CalcolatoreRendimentoAdvanced {
                         LocalDate dataAcquisto,
                         List<ProfiloCalcolo> profili) {
 
-
                 RisultatoRendimentoAdvancedDTO dto = new RisultatoRendimentoAdvancedDTO();
                 log.info("DEBUG: Titolo con ISIN:" + titolo.getCodiceIsin() + " " + titolo.getTipoTitolo());
                 if ("IT0005640666".equals(titolo.getCodiceIsin())) {
@@ -68,16 +67,9 @@ public class CalcolatoreRendimentoAdvanced {
                 BigDecimal fattoreAnnualizzazione = RendimentoConstants.TIME_DAYS_IN_YEAR
                                 .divide(giorni, 10, RoundingMode.HALF_UP);
 
-                // Imposta i fattori tempo
-                dto.setFattoreTempo(fattoreTempo);
-                dto.setFattoreAnnualizzazione(fattoreAnnualizzazione);
-
                 // Calcolo anni durata
                 BigDecimal anniDurata = giorni.divide(RendimentoConstants.TIME_DAYS_IN_YEAR, 4, RoundingMode.HALF_UP);
                 dto.setAnniDurata(anniDurata);
-
-                // Imposta il valore di rimborso fisso a 100
-                dto.setValoreRimborso(BigDecimal.valueOf(100));
 
                 // ===============================
                 // 2. CAPITALE INVESTITO
@@ -88,7 +80,6 @@ public class CalcolatoreRendimentoAdvanced {
 
                 dto.setNominale(nominale);
                 dto.setPrezzoAcquistoPercentuale(prezzoAcquistoPercentuale);
-                dto.setCapitaleInvestito(capitaleInvestito);
 
                 // Imposta il prezzo di riferimento per il bollo (uguale al prezzo di acquisto
                 // percentuale)
@@ -97,11 +88,7 @@ public class CalcolatoreRendimentoAdvanced {
                 // ===============================
                 // 3. PLUSVALENZA NETTA
                 // ===============================
-                // BigDecimal plusvalenzaNetta = nominale
-                // .subtract(capitaleInvestito)
-                // .multiply(RendimentoConstants.TAX_FACTOR)
-                // .setScale(8, RoundingMode.HALF_UP);
-                // dto.setPlusvalenzaNetta(plusvalenzaNetta);
+
                 BigDecimal plusvalenzaLorda = nominale.subtract(capitaleInvestito);
 
                 BigDecimal plusvalenzaNetta;
@@ -133,12 +120,17 @@ public class CalcolatoreRendimentoAdvanced {
                                 .multiply(tassoCedolare)
                                 .multiply(RendimentoConstants.TAX_FACTOR)
                                 .setScale(8, RoundingMode.HALF_UP);
-                dto.setCedoleNetteAnnue(cedoleNetteAnnue);
 
                 BigDecimal interessiNetti = cedoleNetteAnnue.multiply(fattoreTempo)
                                 .setScale(8, RoundingMode.HALF_UP);
                 dto.setInteressiNetti(interessiNetti);
 
+                BigDecimal guadagnoBase = plusvalenzaNetta.add(interessiNetti)
+                                .setScale(8, RoundingMode.HALF_UP);
+
+                BigDecimal rendimentoSenzaCosti = guadagnoBase.divide(capitaleInvestito, 10, RoundingMode.HALF_UP)
+                                .multiply(fattoreAnnualizzazione).setScale(8, RoundingMode.HALF_UP);
+                dto.setRendimentoNetto(rendimentoSenzaCosti);
                 // ===============================
                 // 6. CALCOLO DEI RENDIMENTI PER OGNI PROFILO
                 // ===============================
@@ -149,28 +141,27 @@ public class CalcolatoreRendimentoAdvanced {
                 for (ProfiloCalcolo profilo : profili) {
                         // Calcola i rendimenti e i valori finali per il profilo corrente
                         calcolatorePerProfilo.calcolaRendimentiEValoriFinali(
-                                titolo,
-                                profilo,
-                                nominale,
-                                capitaleInvestito,
-                                plusvalenzaLorda,
-                                interessiNetti,
-                                giorni,
-                                fattoreAnnualizzazione,
-                                dataAcquisto);
+                                        titolo,
+                                        profilo,
+                                        nominale,
+                                        capitaleInvestito,
+                                        plusvalenzaLorda,
+                                        interessiNetti,
+                                        giorni,
+                                        fattoreAnnualizzazione,
+                                        dataAcquisto);
                 }
 
                 // Ottieni le liste complete di rendimenti e valori finali
                 List<RendimentiPerProfiloDTO> rendimentiPerProfili = calcolatorePerProfilo.getRendimentiPerProfili();
-                List<ValoriFinaliPerProfiloDTO> valoriFinaliPerProfili = calcolatorePerProfilo.getValoriFinaliPerProfili();
+                List<ValoriFinaliPerProfiloDTO> valoriFinaliPerProfili = calcolatorePerProfilo
+                                .getValoriFinaliPerProfili();
 
                 // Aggiungi i rendimenti e i valori finali alle liste nel DTO risultato
                 for (int i = 0; i < rendimentiPerProfili.size(); i++) {
                         dto.addRendimentiPerProfilo(rendimentiPerProfili.get(i));
                         dto.addValoriFinaliPerProfilo(valoriFinaliPerProfili.get(i));
                 }
-
-
 
                 // ===============================
                 // 8. CAMPI DI COMPATIBILITÀ / RIEPILOGO

@@ -35,6 +35,11 @@ public class SimulazioneDTO {
     private BigDecimal rendimentoPlusvalenzaEsente;
     private String periodicitaBollo;
     
+    // Nuovi campi String per i rendimenti
+    private String rendimentoConCommissioniStr;
+    private String rendimentoConBolloStr;
+    private String rendimentoPlusvalenzaEsenteStr;
+    
 
     // Liste di rendimenti e valori finali per profili
     private List<RendimentiPerProfiloDTO> rendimentiPerProfili = new ArrayList<>();
@@ -277,6 +282,31 @@ public class SimulazioneDTO {
         this.rendimentoPlusvalenzaEsente = rendimentoPlusvalenzaEsente;
     }
     
+    // Getter e Setter per i nuovi campi String
+    
+    public String getRendimentoConCommissioniStr() {
+        return rendimentoConCommissioniStr;
+    }
+    
+    public void setRendimentoConCommissioniStr(String rendimentoConCommissioniStr) {
+        this.rendimentoConCommissioniStr = rendimentoConCommissioniStr;
+    }
+    
+    public String getRendimentoConBolloStr() {
+        return rendimentoConBolloStr;
+    }
+    
+    public void setRendimentoConBolloStr(String rendimentoConBolloStr) {
+        this.rendimentoConBolloStr = rendimentoConBolloStr;
+    }
+    
+    public String getRendimentoPlusvalenzaEsenteStr() {
+        return rendimentoPlusvalenzaEsenteStr;
+    }
+    
+    public void setRendimentoPlusvalenzaEsenteStr(String rendimentoPlusvalenzaEsenteStr) {
+        this.rendimentoPlusvalenzaEsenteStr = rendimentoPlusvalenzaEsenteStr;
+    }
     
     // Getter e setter per le liste di rendimenti e valori finali per profili
     
@@ -332,6 +362,9 @@ public class SimulazioneDTO {
                 ", rendimentoConBollo=" + rendimentoConBollo +
                 ", rendimentoPlusvalenzaEsente=" + rendimentoPlusvalenzaEsente +
                 ", periodicitaBollo=" + periodicitaBollo +
+                ", rendimentoConCommissioniStr='" + rendimentoConCommissioniStr + '\'' +
+                ", rendimentoConBolloStr='" + rendimentoConBolloStr + '\'' +
+                ", rendimentoPlusvalenzaEsenteStr='" + rendimentoPlusvalenzaEsenteStr + '\'' +
                 ", rendimentiPerProfili=" + (rendimentiPerProfili != null ? rendimentiPerProfili.size() : 0) +
                 ", valoriFinaliPerProfili=" + (valoriFinaliPerProfili != null ? valoriFinaliPerProfili.size() : 0) +
                 ", version=" + version +
