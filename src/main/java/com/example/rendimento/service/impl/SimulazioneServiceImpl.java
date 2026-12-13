@@ -136,6 +136,21 @@ public class SimulazioneServiceImpl implements SimulazioneService {
         @Transactional
         public SimulazioneDTO salvaSimulazione(SimulazioneDTO simulazioneDTO) {
                 try {
+                        // Se il DTO non ha un ID, verifica se esiste già una simulazione
+                        // per lo stesso titolo e stessa data di acquisto.
+                        // In tal caso, imposta l'ID esistente affinché repository.save()
+                        // esegua un UPDATE invece di un INSERT, evitando duplicati.
+                        if (simulazioneDTO.getIdSimulazione() == null) {
+                                List<SimulazioneDTO> esistenti = findByTitoloIdAndDataAcquisto(
+                                                simulazioneDTO.getIdTitolo(),
+                                                simulazioneDTO.getDataAcquisto());
+                                if (!esistenti.isEmpty()) {
+                                        log.info("Trovata simulazione esistente per titolo ID {} e data {}: aggiornamento invece di inserimento",
+                                                        simulazioneDTO.getIdTitolo(), simulazioneDTO.getDataAcquisto());
+                                        simulazioneDTO.setIdSimulazione(esistenti.get(0).getIdSimulazione());
+                                }
+                        }
+
                         Simulazione simulazione = simulazioneMapper.toEntity(simulazioneDTO);
                         Simulazione savedSimulazione = simulazioneRepository.save(simulazione);
                         return simulazioneMapper.toDTO(savedSimulazione);

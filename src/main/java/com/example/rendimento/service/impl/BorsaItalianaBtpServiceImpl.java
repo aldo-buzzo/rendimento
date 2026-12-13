@@ -31,7 +31,12 @@ public class BorsaItalianaBtpServiceImpl implements BorsaItalianaService {
     private static final Logger logger = LoggerFactory.getLogger(BorsaItalianaBtpServiceImpl.class);
     private static final String BASE_URL_BTP = "https://www.borsaitaliana.it/borsa/obbligazioni/mot/btp/scheda/";
     private static final String URL_BORSA_ITALIANA_BTP = "https://www.borsaitaliana.it/borsa/obbligazioni/mot/btp/lista.html";
-   
+    private final BorsaItalianaApiClient borsaItalianaApiClient;
+
+    public BorsaItalianaBtpServiceImpl(
+            BorsaItalianaApiClient borsaItalianaApiClient) {
+        this.borsaItalianaApiClient = borsaItalianaApiClient;
+    }
     // Formati di data aggiuntivi per il parsing
     private static final DateTimeFormatter[] DATE_FORMATTERS = {
         DateTimeFormatter.ofPattern("dd/MM/yyyy"),
@@ -42,12 +47,43 @@ public class BorsaItalianaBtpServiceImpl implements BorsaItalianaService {
         DateTimeFormatter.ofPattern("dd-mm-yy")
     };
 
+    // @Override
+    // public BigDecimal getCorsoByIsin(String isin) {
+    //     // Nuovo formato URL: [ISIN]-MOTX.html?lang=it
+    //     return scrapeCorso(BASE_URL_BTP + isin + "-MOTX.html?lang=it");
+    // }
     @Override
     public BigDecimal getCorsoByIsin(String isin) {
-        // Nuovo formato URL: [ISIN]-MOTX.html?lang=it
-        return scrapeCorso(BASE_URL_BTP + isin + "-MOTX.html?lang=it");
-    }
-    
+
+        String url = BASE_URL_BTP + isin + "-MOTX.html?lang=it";
+
+        try {
+            logger.info("Recupero corso BTP tramite API: {}", isin);
+
+            BigDecimal corso =
+                borsaItalianaApiClient.ottieniCorsoDaApi(isin);
+
+            logger.info("Corso BTP recuperato tramite API: {} - {}",
+                        isin, corso);
+
+            return corso;
+
+        } catch (InterruptedException e) {
+
+            Thread.currentThread().interrupt();
+
+            throw new RuntimeException(
+                "Recupero corso interrotto per BTP " + isin, e);
+
+        } catch (Exception e) {
+
+            logger.warn(
+                "Errore API per BTP {}: {}. Utilizzo scraping.",
+                isin, e.getMessage());
+
+            return scrapeCorso(url);
+        }
+    }   
     @Override
     public BigDecimal getCorsoBotByIsin(String isin) {
         throw new UnsupportedOperationException("Metodo non supportato per i BTP");

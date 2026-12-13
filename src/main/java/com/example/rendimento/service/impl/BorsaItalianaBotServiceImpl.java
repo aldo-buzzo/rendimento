@@ -22,6 +22,7 @@ import org.jsoup.select.Elements;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+
 /**
  * Implementazione del servizio per ottenere il corso e la lista dei BOT.
  */
@@ -31,6 +32,32 @@ public class BorsaItalianaBotServiceImpl implements BorsaItalianaService {
     private static final Logger logger = LoggerFactory.getLogger(BorsaItalianaBotServiceImpl.class);
     private static final String BASE_URL_BOT = "https://www.borsaitaliana.it/borsa/obbligazioni/mot/bot/scheda/";
     private static final String URL_BORSA_ITALIANA_BOT = "https://www.borsaitaliana.it/borsa/obbligazioni/mot/bot/lista.html";
+    
+    private final BorsaItalianaApiClient borsaItalianaApiClient;
+
+    public BorsaItalianaBotServiceImpl(
+            BorsaItalianaApiClient borsaItalianaApiClient) {
+        this.borsaItalianaApiClient = borsaItalianaApiClient;
+    }
+    // // Gestione sessione HTTP Borsa Italiana
+    // private static final CookieManager COOKIE_MANAGER = new CookieManager(null, CookiePolicy.ACCEPT_ALL);
+
+    // // Client HTTP condiviso
+    // private static final HttpClient HTTP_CLIENT =
+    //     HttpClient.newBuilder()
+    //         .cookieHandler(COOKIE_MANAGER)
+    //         .followRedirects(HttpClient.Redirect.ALWAYS)
+    //         .connectTimeout(Duration.ofSeconds(20))
+    //         .build();
+
+    // // Parser JSON
+    // private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
+
+    // // Token JWT Borsa Italiana
+    // private static volatile String tokenBorsa;
+
+    // private static final String URL_TOKEN = "https://grafici.borsaitaliana.it/interactive-chart/IT0003128367-XMIL?lang=it";
+    // private static final Pattern REGEX_TOKEN =   Pattern.compile("token=\"([^\"]+)\"");
     
     // Formati di data aggiuntivi per il parsing
     private static final DateTimeFormatter[] DATE_FORMATTERS = {
@@ -42,12 +69,37 @@ public class BorsaItalianaBotServiceImpl implements BorsaItalianaService {
         DateTimeFormatter.ofPattern("dd-mm-yy")
     };
 
+    // @Override
+    // public BigDecimal getCorsoByIsin(String isin) {
+    //     // Nuovo formato URL: [ISIN]-MOTX.html?lang=it
+    //     return scrapeCorso(BASE_URL_BOT + isin + "-MOTX.html?lang=it");
+    // }
+        
     @Override
     public BigDecimal getCorsoByIsin(String isin) {
-        // Nuovo formato URL: [ISIN]-MOTX.html?lang=it
-        return scrapeCorso(BASE_URL_BOT + isin + "-MOTX.html?lang=it");
+
+        String url = BASE_URL_BOT + isin + "-MOTX.html?lang=it";
+        try {
+            logger.info("Recupero corso BOT tramite API: {}", isin);
+            BigDecimal corso =  borsaItalianaApiClient.ottieniCorsoDaApi(isin);
+            logger.info("Corso BOT recuperato tramite API: {} - {}",
+                        isin, corso);
+            return corso;
+        } catch (InterruptedException e) {
+
+            Thread.currentThread().interrupt();
+            logger.warn(
+                "Chiamata API interrotta per BOT {}. Utilizzo scraping.",
+                isin);
+            return scrapeCorso(url);
+        } catch (Exception e) {
+            logger.warn(
+                "Errore API per BOT {}: {}. Utilizzo scraping.",
+                isin, e.getMessage());
+            return scrapeCorso(url);
+        }
     }
-    
+
     @Override
     public BigDecimal getCorsoBotByIsin(String isin) {
         return getCorsoByIsin(isin);
@@ -296,4 +348,150 @@ public class BorsaItalianaBotServiceImpl implements BorsaItalianaService {
             throw new RuntimeException("Errore scraping corso da: " + url, e);
         }
     }
+
+   
+
+    // /**
+    //  * Recupera il token JWT da Borsa Italiana.
+    //  * Il token viene memorizzato e riutilizzato.
+    //  */
+    // private static synchronized String ottieniTokenBorsa()
+    //         throws IOException, InterruptedException {
+
+    //     // Se già disponibile, riutilizza il token
+    //     if (tokenBorsa != null) {
+    //         return tokenBorsa;
+    //     }
+
+    //     HttpRequest request = HttpRequest.newBuilder()
+    //         .uri(URI.create(URL_TOKEN))
+    //         .timeout(Duration.ofSeconds(30))
+    //         .header("User-Agent",
+    //             "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
+    //             + "AppleWebKit/537.36 (KHTML, like Gecko) "
+    //             + "Chrome/125.0.0.0 Safari/537.36")
+    //         .header("Accept-Language",
+    //             "it-IT,it;q=0.9,en-US;q=0.8,en;q=0.7")
+    //         .GET()
+    //         .build();
+
+    //     HttpResponse<String> response =
+    //         HTTP_CLIENT.send(
+    //             request,
+    //             HttpResponse.BodyHandlers.ofString());
+
+    //     if (response.statusCode() != 200) {
+    //         throw new IOException(
+    //             "Errore warmup Borsa Italiana: HTTP "
+    //             + response.statusCode());
+    //     }
+
+    //     // Estrazione JWT dal contenuto HTML
+    //     Matcher matcher = REGEX_TOKEN.matcher(response.body());
+
+    //     if (!matcher.find()) {
+    //         throw new IOException(
+    //             "Token JWT non trovato nella pagina Borsa Italiana");
+    //     }
+
+    //     tokenBorsa = matcher.group(1);
+
+    //     System.out.println(
+    //         "Token JWT Borsa Italiana acquisito. Lunghezza: "
+    //         + tokenBorsa.length());
+
+    //     return tokenBorsa;
+    // }
+
+
+    // public void testTokenBorsa() {
+
+    //     try {
+    //         String token = ottieniTokenBorsa();
+
+    //         System.out.println("JWT acquisito correttamente.");
+    //         System.out.println("Lunghezza token: " + token.length());
+
+    //     } catch (Exception e) {
+
+    //         logger.error(
+    //             "Errore durante il recupero del token Borsa Italiana",
+    //             e);
+    //     }
+    // }
+// public BigDecimal ottieniCorsoDaApi(String isin)
+//         throws IOException, InterruptedException {
+
+//     isin = isin.trim().toUpperCase();
+
+//     String token = ottieniTokenBorsa();
+//         /**
+//      * Recupera il corso dall'API JSON di Borsa Italiana.
+//      */
+
+//         String url = "https://grafici.borsaitaliana.it/api/instruments/"
+//             + isin
+//             + ",XMIL,ISIN/history/period"
+//             + "?period=1M"
+//             + "&adjustment=true"
+//             + "&add-last-price=true";
+
+//         HttpRequest request = HttpRequest.newBuilder()
+//             .uri(URI.create(url))
+//             .timeout(Duration.ofSeconds(30))
+//             .header("User-Agent",
+//                 "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+//                 + "AppleWebKit/537.36 (KHTML, like Gecko) "
+//                 + "Chrome/125.0.0.0 Safari/537.36")
+//             .header("Accept", "application/json")
+//             .header("Authorization", "Bearer " + token)
+//             .header("Referer",
+//                 "https://grafici.borsaitaliana.it/")
+//             .GET()
+//             .build();
+
+//         HttpResponse<String> response =
+//             HTTP_CLIENT.send(
+//                 request,
+//                 HttpResponse.BodyHandlers.ofString());
+
+//         if (response.statusCode() != 200) {
+//             throw new IOException(
+//                 "API Borsa Italiana HTTP "
+//                 + response.statusCode()
+//                 + ": " + response.body());
+//         }
+
+//         JsonNode root =
+//             OBJECT_MAPPER.readTree(response.body());
+
+//         JsonNode punti =
+//             root.path("history").path("historyDt");
+
+//         if (!punti.isArray() || punti.isEmpty()) {
+//             throw new IOException(
+//                 "Nessun dato storico disponibile per " + isin);
+//         }
+
+//         JsonNode ultimo = punti.get(punti.size() - 1);
+
+//         JsonNode prezzo = ultimo.path("lastPx");
+
+//         if (prezzo.isMissingNode() || prezzo.isNull()) {
+//             prezzo = ultimo.path("closePx");
+//         }
+
+//         if (prezzo.isMissingNode() || prezzo.isNull()) {
+//             throw new IOException(
+//                 "Prezzo non presente nell'ultimo punto per " + isin);
+//         }
+
+//         BigDecimal corso = prezzo.decimalValue();
+
+//         if (corso.signum() <= 0) {
+//             throw new IOException("Corso non valido: " + corso);
+//         }
+
+//         return corso;
+//     }
 }
