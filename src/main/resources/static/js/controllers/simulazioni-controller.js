@@ -336,13 +336,11 @@ class SimulazioniController {
                 <td>${titolo.nome || ''} (${titolo.codiceIsin || ''})</td>
                 <td>${Formatters.formatDecimal(simulazione.prezzoAcquisto || 0)}</td>
                 <td>${Formatters.formatDate(titolo.dataScadenza || '')}</td>
+                <td>${titolo.dataScadenza ? Math.ceil((new Date(titolo.dataScadenza) - new Date()) / (1000 * 60 * 60 * 24)) : '-'}</td>
                 <td>${Formatters.formatDecimal(normalizeRendimento(simulazione.rendimentoSenzaCosti))}%</td>
                 <td>${Formatters.formatDecimal(normalizeRendimento(simulazione.rendimentoConCommissioni))}%</td>
                 <td>${Formatters.formatDecimal(normalizeRendimento(simulazione.rendimentoConBolloMensile))}%</td>
                 <td>${Formatters.formatDecimal(normalizeRendimento(simulazione.rendimentoConBolloAnnuale))}%</td>
-                <td>${titolo.tipoTitolo === 'BTP' && simulazione.rendimentoPlusvalenzaEsente != null ? 
-                    Formatters.formatDecimal(normalizeRendimento(simulazione.rendimentoPlusvalenzaEsente)) + '%' : 
-                    '-'}</td>
                 <td>
                     <span 
                         class="value-with-popover"
@@ -354,8 +352,10 @@ class SimulazioniController {
                         data-tipo-titolo="${titolo.tipoTitolo || ''}"
                         data-titolo-nome="${titolo.nome || ''}"
                         data-titolo-isin="${titolo.codiceIsin || ''}"
-                    >
-                        ${Formatters.formatDecimal(simulazione.valoreBolloAnnualePlusvalenzaNonEsente || 0)}
+                    >                 
+                      
+                        ${simulazione.rendimentoSenzaCosti != null && titolo.dataScadenza ? Math.trunc(10000 * (normalizeRendimento(simulazione.rendimentoSenzaCosti) / 100) * Math.ceil((new Date(titolo.dataScadenza) - new Date()) / (1000 * 60 * 60 * 24)) / 365) + '€' : '-'}
+
                     </span>
                     <a href="#" class="info-icon" data-simulazione-id="${simulazione.id}" data-rendimento-tipo="bolloAnnuale">
                         ${infoIconSvg}
