@@ -338,9 +338,18 @@ class SimulazioniController {
                 <td>${Formatters.formatDate(titolo.dataScadenza || '')}</td>
                 <td>${titolo.dataScadenza ? Math.ceil((new Date(titolo.dataScadenza) - new Date()) / (1000 * 60 * 60 * 24)) : '-'}</td>
                 <td>${Formatters.formatDecimal(normalizeRendimento(simulazione.rendimentoSenzaCosti))}%</td>
-                <td>${Formatters.formatDecimal(normalizeRendimento(simulazione.rendimentoConCommissioni))}%</td>
-                <td>${Formatters.formatDecimal(normalizeRendimento(simulazione.rendimentoConBolloMensile))}%</td>
-                <td>${Formatters.formatDecimal(normalizeRendimento(simulazione.rendimentoConBolloAnnuale))}%</td>
+               <!--   <td>${Formatters.formatDecimal(normalizeRendimento(simulazione.rendimentoConCommissioni))}%</td> -->
+              <!-- Commissioni di acquisto: 0,06% (0,6‰) calcolato sul controvalore
+                   di 10.000 € nominali, determinato in base al corso di acquisto. -->
+                <td>${simulazione.prezzoAcquisto != null ? (Math.floor(simulazione.prezzoAcquisto * 6) / 100).toFixed(2) : '-'}</td>
+               <!-- <td>${Formatters.formatDecimal(normalizeRendimento(simulazione.rendimentoConBolloMensile))}%</td> -->
+                <!-- Bollo mensile stimato: (Nominale 10.000 € × corso/100) × 0,20% / 12.
+                    Il risultato è arrotondato a due decimali. -->
+                <td>${simulazione.prezzoAcquisto != null ? (simulazione.prezzoAcquisto / 60).toFixed(2) : '-'}</td>
+                <!-- Rendimento teorico sul nominale di 10.000 €, calcolato in proporzione
+                    ai giorni residui fino al 31 dicembre, su base annua di 365 giorni. -->
+                <!-- <td>${Formatters.formatDecimal(normalizeRendimento(simulazione.rendimentoConBolloAnnuale))}%</td> -->
+                <td>${simulazione.rendimentoSenzaCosti != null ? (Math.floor(simulazione.rendimentoSenzaCosti * Math.max(0, Math.ceil((new Date(new Date().getFullYear(), 11, 31) - new Date()) / 86400000)) * 100) / 365).toFixed(2) : '-'}</td>
                 <td>
                     <span 
                         class="value-with-popover"
